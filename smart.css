@@ -1,0 +1,43 @@
+.smartPanel{grid-column:1/-1;padding:17px 22px;background:linear-gradient(105deg,#10222a,var(--panel) 42%)}
+.smartPanel .panelHead{justify-content:start}
+#deskTabs{margin-left:auto}
+#aiBtn,#reviewBtn{font-size:13px;color:var(--teal);border-color:#28514e;background:#112b30}
+#aiBtn:hover,#reviewBtn:hover{background:#224347}
+.deskGrid,.feedGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:12px}
+.deskGrid>div+div{padding-left:22px;border-left:1px solid var(--line)}
+.deskMeta{font-size:12px;color:var(--muted);margin:3px 0 9px}
+#deskContent>.deskMeta{margin-top:14px}
+.observation{font-size:13px;line-height:1.9;color:#c6d8e2}
+.observation:before{content:"";display:inline-block;width:5px;height:5px;background:var(--teal);margin:0 9px 2px 0;border-radius:50%}
+.usRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px;margin-bottom:12px}
+.usItem{display:grid;gap:4px;padding:8px 10px;background:#192635;border-radius:7px}
+.usItem span{font-size:12px;color:#b2c5d5}
+.usItem b{font-size:16px}
+.feedGrid article{border-top:1px solid var(--line);padding:12px 0 2px;min-width:0}
+.tag{color:var(--teal);margin-right:8px}
+.feedGrid a,#aiBody a{color:#dcecf9;font-weight:550;text-decoration:none}
+.feedGrid a:hover,#aiBody a:hover{color:var(--teal);text-decoration:underline}
+.quotes,.feedGrid .note{margin:9px 0;line-height:1.8;color:#bac9dc;font-size:13px;overflow-wrap:anywhere}
+.quotes{padding-left:10px;border-left:2px solid #375069}
+.hint{color:var(--gold);font-size:12px}
+.wide{width:min(680px,94%)}
+.reviewControls,.phoneControls{display:flex;gap:10px;margin:10px 0;align-items:center}
+.reviewControls select{margin:0}
+#reportBody,.generated{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;background:#0c141e;color:#cad9e8;border-radius:9px;padding:15px;font-size:13px}
+#phoneState{color:var(--teal)}
+.phoneControls{flex-wrap:wrap}
+.phoneControls button{font-size:13px}
+@media(max-width:850px){
+  .smartPanel{padding:16px}
+  .deskGrid,.feedGrid{grid-template-columns:1fr}
+  .deskGrid>div+div{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+  #deskTabs{order:3;margin:0}
+  #aiBtn{margin-left:auto}
+}
+@media(max-width:540px){
+  .sectionTitle{gap:5px;flex-wrap:wrap}
+  .sectionTitle h1{font-size:17px}
+  .sectionTitle button{font-size:12px;padding:7px 9px}
+  .usRow{grid-template-columns:1fr 1fr}
+  .top{flex-wrap:wrap;gap:6px}
+}

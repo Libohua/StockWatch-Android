@@ -1,0 +1,14 @@
+watch.sqlite3*
+__pycache__/
+.build-venv/
+build/
+dist/
+.gradle/
+.idea/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.iml
+.cxx/

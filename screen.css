@@ -1,0 +1,43 @@
+#workspace{margin:16px 0;background:transparent;padding:0;align-items:center;flex-wrap:wrap;gap:6px}
+#workspace button{padding:8px 18px;font-size:15px;font-weight:600}
+#workspace .note{margin-left:auto}
+#screenView{margin-top:24px}
+#screenView .panelHead,.screenTools{gap:12px}
+.screenTools,#screenTabs{display:flex;align-items:center;flex-wrap:wrap}
+#screenView label{color:var(--muted);font-size:13px}
+#screenView input,#screenView select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit;min-width:0}
+#screenAuto{accent-color:var(--teal);vertical-align:middle}
+#screenTabs{width:fit-content;border:1px solid var(--line);margin-bottom:18px}
+#screenTabs button{font-size:13px;padding:7px 14px}
+#screenView p:not(.empty){color:var(--muted);line-height:1.85;margin:12px 0;overflow-wrap:anywhere}
+#screenMetrics,#picks,#budgetForm{display:grid;gap:14px}
+#screenMetrics{grid-template-columns:repeat(4,1fr);padding:20px 0;gap:0}
+.sectorStrip{padding:16px 0 22px;font-size:13px}
+#gate{font-size:13px}
+#picks{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 20px}
+#picks .empty{grid-column:1/-1}
+#screenView .pick,#riskPanel,#simulation .panel,#criteria{padding:20px}
+#simulation .panel+.panel,#ranked,#pickHistory{margin-top:14px}
+#screenView .pick{display:flex;flex-direction:column;gap:10px}
+#picks strong{color:var(--teal);font-size:22px}
+#picks summary{cursor:pointer;color:var(--muted);font-size:13px}
+#picks .screenTools{margin-top:auto}
+#picks .screenTools button{flex:1}
+#screenView [data-track]{color:var(--teal);border-color:#315d61}
+#picks .bands{padding:8px 0;border-block:1px solid var(--line);font-size:13px}
+.bands span{color:var(--muted)}
+#screenView tbody tr{cursor:default}
+#screenView td button{padding:5px 10px;font-size:12px}
+#budgetForm{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;margin:20px 0}
+#budgetForm input{width:100%;display:block;margin-top:6px}
+@media(max-width:980px){
+  #picks,#screenMetrics{grid-template-columns:1fr 1fr;row-gap:14px}
+  #screenMetrics .metric:nth-child(3){border:0}
+}
+@media(max-width:640px){
+  #picks{grid-template-columns:1fr}
+  #workspace .note{margin:0;width:100%}
+  #screenView .metric{padding:0 10px}
+  #screenTabs button{font-size:12px;padding:7px}
+  #screenView .pick,#riskPanel,#simulation .panel,#criteria{padding:14px}
+}

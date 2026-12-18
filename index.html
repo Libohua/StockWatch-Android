@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>量脉 · 智能盯盘</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pro.css">
+  <link rel="stylesheet" href="/smart.css">
+  <link rel="stylesheet" href="/screen.css">
+  <script src="/pro.js" defer></script>
+  <script src="/smart.js" defer></script>
+  <script src="/screen.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <rect width="34" height="34" rx="10" fill="#56dfce"/>
+      <path d="M5 18h6l4-10 5 18 4-11 2 3h3" stroke="#0a2628" stroke-width="2.7" stroke-linejoin="round"/></svg>
+      <strong>量脉</strong><b class="proTag" id="versionTag">SMART</b><span>A股智能盯盘</span></div>
+    <div id="status" role="status">正在连接</div>
+    <span id="clock"></span>
+    <div class="actions">
+      <button id="voice" aria-pressed="false"><i data-icon="sound"></i><span>语音关</span></button>
+      <button id="settings" title="提醒设置" aria-label="提醒设置"><i data-icon="settings"></i></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div id="indices"></div>
+    <div id="warning" role="alert" hidden></div>
+    <nav class="tabs" id="workspace" aria-label="工作区">
+      <button class="active" id="watchTab" aria-pressed="true">持仓盯盘</button>
+      <button id="screenTab" aria-pressed="false">智能选股</button>
+      <span id="screenBrief" class="note"></span>
+    </nav>
+    <div id="watchView">
+    <div class="sectionTitle">
+      <h1>持仓监控 <small id="count"></small></h1>
+      <span class="note" id="update"></span>
+      <button id="reviewBtn">每日复盘</button>
+      <button class="primary" id="add"><i data-icon="plus"></i>添加股票</button>
+    </div>
+    <section class="panel">
+      <div id="summary"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>股票 / 代码</th><th>最新价</th><th>涨跌幅</th><th class="center">分时走势</th>
+            <th>主力净额</th><th>近 5 分钟</th><th>短线评分</th><th>成本 / 股数</th><th>持仓盈亏</th><th>预警 / 编辑</th>
+          </tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty" hidden>还没有监控股票，点击“添加股票”开始。</div>
+    </section>
+    <div class="details" id="details">
+      <section class="panel smartPanel">
+        <div class="panelHead">
+          <h2 id="deskTitle">智能观察</h2>
+          <div id="deskTabs" class="tabs">
+            <button class="active" data-desk="overview">盘面与美股</button>
+            <button data-desk="ann">公告解读</button>
+            <button data-desk="news">个股资讯</button>
+          </div>
+          <button id="aiBtn" title="需要本机运行 Ollama 文本模型">本地 AI 解读</button>
+        </div>
+        <div id="deskContent"></div>
+      </section>
+      <section class="panel chartPanel">
+        <div class="panelHead">
+          <div><h2 id="name"></h2><span class="note" id="asof"></span></div>
+          <div class="tabs" id="tabs">
+            <button data-mode="price">分时</button>
+            <button data-mode="k" class="active">日 K</button>
+            <button data-mode="flow">资金分时</button>
+            <button data-mode="days">10日资金</button>
+          </div>
+        </div>
+        <div id="ktools">
+          <div id="period" class="tabs">
+            <button data-period="30">30日</button><button data-period="60" class="active">60日</button><button data-period="120">120日</button>
+          </div>
+          <div id="indicator" class="tabs">
+            <button data-indicator="vol">成交量</button><button data-indicator="macd" class="active">MACD</button><button data-indicator="rsi">RSI</button><button data-indicator="mfi" title="量价资金流指标，并非主力净额">MFI</button>
+          </div>
+        </div>
+        <div id="legend"></div>
+        <div id="chart"></div>
+        <div id="stats"></div>
+        <div id="technical"></div>
+      </section>
+      <section class="panel funds">
+        <div class="panelHead"><h2>资金流向</h2><span class="note">主力 = 超大单 + 大单</span></div>
+        <div id="flow"></div>
+        <div id="cashNote" class="note"></div>
+        <div id="linkage"></div>
+      </section>
+      <section class="panel ratingPanel">
+        <div class="panelHead"><h2 id="scoreHeading">短线强弱</h2><button id="explain">评分方法</button></div>
+        <div id="rating"></div>
+      </section>
+    </div>
+    <section class="panel log">
+      <div class="panelHead"><h2><i data-icon="bell"></i>预警记录</h2><span class="note">同股同规则每日仅提醒一次 · 最近 50 条</span></div>
+      <div id="events"></div>
+    </section>
+    </div>
+    <section id="screenView" hidden>
+      <div class="panelHead">
+        <h1>主板选股 <small>3–10 个交易日 · 进取型</small></h1>
+        <div class="screenTools">
+          <label><input type="checkbox" id="screenAuto"> 本次运行盘中每 15 分钟扫描</label>
+          <button class="primary" id="screenScan">扫描主板</button>
+        </div>
+      </div>
+      <p class="note" id="screenStatus" role="status"></p>
+      <div class="tabs" id="screenTabs">
+        <button class="active" data-page="candidates">观察名单</button>
+        <button data-page="riskPanel">持仓风控</button>
+        <button data-page="simulation">复盘与回测</button>
+        <button data-page="criteria">选股规则</button>
+      </div>
+      <div id="candidates">
+        <div id="breadth"></div>
+        <div class="panelHead"><h2>跨行业观察 <small>最多 3 只</small></h2><span id="gate" class="warning"></span></div>
+        <div id="picks"></div>
+        <div class="panelHead"><h2>深度评分池</h2><span id="coverage" class="note"></span></div>
+        <div id="ranked" class="panel scroll"></div>
+      </div>
+      <div id="riskPanel" class="panel" hidden>
+        <h2>风险预算 <small>使用盯盘页已录入成本和股数的持仓，纯自选不占额度</small></h2>
+        <p id="riskSummary"></p>
+        <form id="budgetForm">
+          <label>本金（元）<input name="capital" type="number" min="1" required></label>
+          <label>试仓上限（元）<input name="limit" type="number" min="1" required></label>
+          <label>单笔风险（元）<input name="risk" type="number" min="1" required></label>
+          <label>单日亏损暂停线（元）<input name="daily" type="number" min="1" required></label>
+          <label>月内回撤暂停线（%）<input name="draw" type="number" step="0.01" min=".01" max="100" required></label>
+          <label>月收益目标（%，仅记录）<input name="goal" type="number" min="0" max="100" step="0.01" required></label>
+          <label>今日总盈亏（元）<input name="pnl" type="number" step="0.01" placeholder="亏损填负数" required></label>
+          <label>距月内净值高点回撤（%）<input name="loss" type="number" min="0" max="100" step="0.01" placeholder="填正数或零" required></label>
+          <button class="primary">确认今日风控数据</button>
+        </form>
+        <p>当日总盈亏和月内回撤请按实际账户手动更新。盯盘仅估算当前持仓盈亏，不含已卖出部分。股票增减、成本和股数统一在“持仓盯盘”中维护。</p>
+      </div>
+      <div id="simulation" hidden>
+        <div class="panel">
+          <div class="panelHead"><h2>历史观察名单</h2>
+            <div class="screenTools"><label>模拟持有天数 <select id="holdDays"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+              <button id="replay">统计最近 10 日名单</button></div>
+          </div>
+          <p>每天首次成功扫描留档，含仅观察的股票，保留 120 个记录日。按次日开盘至第 N 个交易日收盘估算，疑似无法成交的涨跌停样本不计。</p>
+          <div id="replayed"></div><div id="pickHistory"></div>
+        </div>
+        <div class="panel">
+          <h2>单股趋势回测</h2>
+          <p>近 200 根完整前复权日线，收盘 ≥ MA5 ≥ MA10 ≥ MA20 且涨 0.2%～3% 时触发。次日开盘买入，第 N 日收盘退出，不叠加。高开 ≥ 9.5% 跳过，退出日跌幅 ≥ 9.5% 顺延。</p>
+          <form id="simForm" class="screenTools"><input name="code" required aria-label="主板代码" placeholder="六位主板代码" pattern="(60[0135]|00[0123])[0-9]{3}"><button class="primary">回测趋势规则</button></form>
+          <div id="simResults"></div>
+          <p>两种模拟按每笔往返扣除 0.15 个百分点，未精确模拟滑点、停牌及交易限制。单股只检验趋势子规则，不是完整选股策略的历史收益。</p>
+        </div>
+      </div>
+      <article class="panel" id="criteria" hidden>
+        <h2>选股分与盯盘强弱分用途不同</h2>
+        <p>选股用于跨行业初筛，盯盘页侧重个股资金、指标和板块联动。两者独立计分，不代表上涨概率。选股无需 Ollama，也不自动下单。</p>
+        <p>仅沪深主板，剔除名称含 ST、退或以 N、C 开头的股票。成交额 ≥ 1 亿元，换手 0.3%～15%，涨幅 0.2%～5%，现价不低于成交均价。按行业、量比、外盘占比和涨幅取最多 18 只，每行业最多 3 只复核日线和公告。</p>
+        <p>市场分：上证、深成指、沪深 300 每个上涨加 20 分，主板上涨占比 × 40。个股分：大盘 10、行业涨幅中位数和上涨比例 20、外盘占比和成交额 15、均线与前高 20、量比和均价偏离 15、公告 10、财报同比与波动 10。外盘不是主力净流入。</p>
+        <p>近 14 天最近 10 条公告仅匹配标题关键词，可能漏判或误判。70 分起且无公告风险标记才可入选，每行业限 1 只。80 分起还需大盘 ≥ 40，现价 ≥ 前五日均价 ≥ 前十日均价，涨幅不超 3% 且在观察区间才测算股数。</p>
+        <p>区间为扫描时成交均价 ±0.5%。失效参考结合日低下方 0.5%、区间下沿下方 1.5% 和上沿下方 5% 估算。2R 是上沿加两倍风险价差的情景价，不是预测。按试仓上限、剩余本金、单笔风险及当日剩余亏损预算取小，取整手；最多 3 只，逐只独立估算，不可直接相加。A 股 T+1，止损不保证成交。</p>
+        <p>巨潮资讯证券名录、腾讯行情及东方财富公告和财报。网络中断或缓存过期不测算仓位。请独立核对报价、正式公告、实际可用余额和持仓。</p>
+      </article>
+    </section>
+    <footer>东方财富 / 腾讯公开行情 · 盯盘盘中约 5 秒轮询，选股按扫描快照更新。资金净额按成交分档估算，不代表机构实际持仓。评分不代表上涨概率，不自动交易。</footer>
+  </main>
+  <dialog id="reviewDialog" class="wide">
+    <div class="panelHead"><h2>每日复盘</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div class="reviewControls">
+      <select id="reportDay" aria-label="复盘日期"></select>
+      <button id="exportReport" disabled>导出文本</button>
+    </div>
+    <p>运行期间北京时间 15:05 后按当日收盘行情自动归档，保留最近 60 份。即时预览不写入归档。</p>
+    <div id="reportBody"></div>
+  </dialog>
+  <dialog id="aiDialog" class="wide">
+    <div class="panelHead"><h2 id="aiTitle">本地 AI 解读</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p>仅读取公开材料的标题和摘录，通过本机 Ollama 解读，不传入持仓和预警。模型可能出错，请核对原文。</p>
+    <div id="aiBody" role="status"></div>
+  </dialog>
+  <dialog id="method">
+    <div class="panelHead"><h2>短线评分方法</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p>各项按权重相加，除以有效权重，再换算为百分制。缺项不计零分；可用权重不足 60 分或交易时段报价过期时，暂停总分。分数不是上涨概率。</p>
+    <p>资金 30：主力净额占成交额从 −10% 到 +10% 线性计分，仅使用同步数据。<br>
+    技术 25：收盘价 ≥ MA5、MA5 ≥ MA10、MA10 ≥ MA20、MACD 柱 ≥ 0、RSI14 ≥ 50 各占 5 分。<br>
+    量价 15：以 50% 为起点，涨跌幅（限 ±3 个百分点）÷ 3 × 量比（最高 2）÷ 4 调整得分比例。<br>
+    板块 15：比例 = 50% + 样本平均涨跌幅 ÷ 8 + 个股相对涨跌幅 ÷ 12，涨跌幅取百分点。<br>
+    大盘 10：同日有效指数平均涨跌幅从 −2% 到 +2% 线性计分。<br>
+    消息 5：当日手动标记利好、中性、利空分别计 5、2.5、0 分，默认不参与。</p>
+    <p>单项限制在 0 至满分。80 分以上强势，60–79 偏强，40–59 震荡，20–39 偏弱，低于 20 高风险。未收盘日 K 随行情变化，各股数据覆盖率可能不同。</p>
+  </dialog>
+  <dialog id="editor">
+    <form id="editForm">
+      <div class="panelHead"><h2 id="editTitle">添加股票</h2><button type="button" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+      <label>股票代码<input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="沪深 A 股六位代码"></label>
+      <h3>联动与评分</h3>
+      <div class="fields">
+        <label>对比板块<select name="group" id="group"></select></label>
+        <label>今日消息 · 手动<select name="news"><option value="">未标记</option><option>利好</option><option>中性</option><option>利空</option></select></label>
+      </div>
+      <label id="peerField" hidden>2–6 只对比股票，空格或逗号分隔<input name="peers" placeholder="例如 300308 300502 300394"></label>
+      <h3>持仓信息 <small>选填 · 仅保存在本机</small></h3>
+      <div class="fields">
+        <label>每股成本（元）<input name="cost" type="number" min="0.0001" step="any" placeholder="如 72.50"></label>
+        <label>持有数量（股）<input name="shares" type="number" min="1" step="1" placeholder="如 100"></label>
+      </div>
+      <h3>预警条件 <small>留空关闭，正数表示幅度</small></h3>
+      <div class="fields">
+        <label>价格 ≥（元）<input name="upper" type="number" min="0.01" step="0.01"></label>
+        <label>价格 ≤（元）<input name="lower" type="number" min="0.01" step="0.01"></label>
+        <label>5 分钟跌幅 ≥（%）<input name="drop" type="number" min="0.01" step="any" max="100"></label>
+        <label>当日主力净流出 ≥（万元）<input name="out" type="number" min="0.01" step="any"></label>
+        <label>持仓浮盈 ≥（%）<input name="profit" type="number" min="0.01" step="any"></label>
+        <label>日内高点回撤 ≥（%）<input name="draw" type="number" min="0.01" step="any" max="100"></label>
+      </div>
+      <p>盘中首次满足即提醒；当天改值或重新添加不会重复通知已触发的同类规则。5 分钟跌幅从本机启动后开始采样。</p>
+      <p class="error" id="error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="remove">移除股票</button>
+        <button type="button" data-close>取消</button>
+        <button class="primary" id="save">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="prefs">
+    <div class="panelHead"><h2>提醒设置</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <h3>Windows 本地通知</h3>
+    <p>为每只股票单独设置预警。触发后自动尝试发送桌面通知；顶部“语音”开关控制是否同时播报。测试按钮会临时朗读一句提示。</p>
+    <button id="test"><i data-icon="sound"></i>测试通知与语音</button>
+    <h3>手机推送 <small>可选 · PushPlus</small></h3>
+    <p>开启后，触发预警会把股票代码和规则类型发到 PushPlus，不发送成本、股数或阈值。Token 仅本次运行存于内存，退出即清除。请先确认所在网络允许使用。</p>
+    <label>PushPlus Token<input id="phoneToken" type="password" autocomplete="off" maxlength="100" placeholder="仅需在本机输入"></label>
+    <div class="phoneControls">
+      <button id="phoneSet">开启推送</button>
+      <button id="phoneTest" disabled>发送测试</button>
+      <button id="phoneOff" disabled>关闭推送</button>
+    </div>
+    <div class="note" id="phoneState" role="status">尚未开启</div>
+    <div class="error" id="phoneError"></div>
+    <h3>后台监控</h3>
+    <p>关闭网页后监控仍会继续，双击程序可重新打开面板。请用下方按钮停止后台服务。电脑休眠、断网、行情过期或休市时不触发预警。请在 Windows 中允许通知并安装中文语音包。</p>
+    <div class="buttons"><button class="up" id="stop">停止监控</button><button class="primary" data-close>知道了</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
